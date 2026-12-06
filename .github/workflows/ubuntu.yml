@@ -13,15 +13,21 @@ jobs:
         oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
         tags: tag:ci
     - run: |
-        sudo apt-get update
-        sudo apt-get install -y openssh-server
         mkdir -p $HOME/.ssh
         chmod 700 $HOME/.ssh
         echo 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHFRZJ8MLVSVgfk2cjPR/6zL413pLTGQK/sKn5mFxMiV satgo1546@example.com' > $HOME/.ssh/authorized_keys
         chmod 600 $HOME/.ssh/authorized_keys
-        sudo systemctl enable --now ssh
+        sessionFilePath="$HOME/REMOVEME"
+        echo '${{ github.token }}' > $sessionFilePath
+        echo 'export GH_TOKEN="${{ github.token }}"' >> $HOME/.bashrc
+        sudo systemctl start ssh
         sudo systemctl status sshd
         tailscale ip
+        echo "等待会话文件被删除"
+        while [ -e "$sessionFilePath" ]; do
+          sleep 1
+        done
+        echo "文件已删除，结束"
     - uses: actions/upload-artifact@main
       with:
         name: downloads
