@@ -29,6 +29,7 @@ jobs:
           sleep 1
         done
         echo "文件已删除，结束"
+        sudo ss -K dst :22
     - uses: actions/upload-artifact@main
       with:
         name: downloads
