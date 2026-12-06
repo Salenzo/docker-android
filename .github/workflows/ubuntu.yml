@@ -5,10 +5,23 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-    - name: 真正伟大的tmate插件
-      uses: mxschmitt/action-tmate@v3
-      env:
-        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    # 谨以此注释纪念真正伟大的tmate
+    - name: 真正伟大的Tailscale
+      uses: tailscale/github-action@v4
+      with:
+        oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+        oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+        tags: tag:ci
+    - run: |
+        sudo apt-get update
+        sudo apt-get install -y openssh-server
+        mkdir -p $HOME/.ssh
+        chmod 700 $HOME/.ssh
+        echo 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHFRZJ8MLVSVgfk2cjPR/6zL413pLTGQK/sKn5mFxMiV satgo1546@example.com' > $HOME/.ssh/authorized_keys
+        chmod 600 $HOME/.ssh/authorized_keys
+        sudo systemctl enable --now ssh
+        sudo systemctl status sshd
+        tailscale ip
     - uses: actions/upload-artifact@main
       with:
         name: downloads
