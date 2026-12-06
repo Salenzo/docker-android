@@ -22,6 +22,7 @@ jobs:
         echo 'export GH_TOKEN="${{ github.token }}"' >> $HOME/.bashrc
         sudo systemctl start ssh
         sudo systemctl status sshd
+        sshd --version || true
         tailscale ip
         echo "等待会话文件被删除"
         while [ -e "$sessionFilePath" ]; do
